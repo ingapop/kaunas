@@ -1,5 +1,5 @@
 """
-Stage 1 of the atlas rebuild (PLANAS.md): fetch geography and denominators.
+Stage 1 of the atlas rebuild (): fetch geography and denominators.
 
 Sources (all public; licence noted in METODOLOGIJA.md "Geografija (2026-10 perkÅ«rimas)"):
   1. Registru centras, Adresu registras open data (CC BY 4.0, data.gov.lt/datasets/1346, 1288):
@@ -10,6 +10,9 @@ Sources (all public; licence noted in METODOLOGIJA.md "Geografija (2026-10 perkÅ
      do not alter data meaning) - polling-district (apylinke) polygons:
        LRS_2024_A_T1_APL   2024 Seimas election round 1 (latest national), has MUNICIPALITY
        STSM_2023_A_T1_APL  2023 municipal election round 1 (last municipal), AREA1 = municipality
+       vrk_2027_ribos.zip  official boundaries for the 2027-03-07 municipal election (shapefile,
+         VRK voter map www.rinkejopuslapis.lt/zemelapis/; added 2026-12-17). Only this file:
+         python3 scripts/14_fetch_geografija.py vrk2027
   3. VRK publishing API (tyrimai/vrk-duomenys/VRK_publikavimo_API_v9.pdf):
        rt.json; 1544/1/rpl.json, rpg.json, 1544/1/aktyvumas/aktyvumasRpg{id}.json for the
        Seimas constituencies containing a Kaunas-city apylinke -> registered voters per apylinke (2024);
@@ -40,6 +43,7 @@ OUT = "data/raw/geografija"
 UA = {"User-Agent": "Mozilla/5.0 (kaunas-atlas research; public data reproduction)"}
 RC = "https://www.registrucentras.lt/aduomenys/?byla="
 VRK_HUB = "https://services5.arcgis.com/1eJSoE398Vejvs53/arcgis/rest/services"
+VRK_2027 = "https://static.rinkejopuslapis.lt/gis-static/202703.zip"  # listed in /zemelapis/assets/historydata.json
 VRK_API = "https://www.vrk.lt/statiniai/puslapiai/rinkimai"
 SEIMAS_2024 = ("1544", "1", "2150")      # vr_id, round, rt_id (2024-10-13 Seimas, round 1)
 MUNI_2023 = ("1304", "1", "1922", "21934")  # vr_id, round, rt_id, Kauno miesto rpg_id
@@ -102,22 +106,23 @@ def arcgis_layer(service, where, name):
     return cnt
 
 
-def fetch_osp_only():
-    """Fetch only the OSP age table and merge its entry into the existing fetch_log.json."""
+def fetch_only(name, url):
+    """Fetch one file and merge its entry into the existing fetch_log.json."""
     logf = os.path.join(OUT, "fetch_log.json")
     if os.path.exists(logf):
         with open(logf, encoding="utf-8") as f:
             log.update(json.load(f))
-    save("osp_S3R167_M3010202_2021.xml", OSP_POP_2021)
+    save(name, url)
     with open(logf, "w", encoding="utf-8") as f:
         json.dump(log, f, ensure_ascii=False, indent=1)
 
 
 def main():
     import sys
-    if sys.argv[1:] == ["osp"]:
+    one = {"osp": ("osp_S3R167_M3010202_2021.xml", OSP_POP_2021), "vrk2027": ("vrk_2027_ribos.zip", VRK_2027)}
+    if sys.argv[1:2] and sys.argv[1] in one:
         os.makedirs(OUT, exist_ok=True)
-        fetch_osp_only()
+        fetch_only(*one[sys.argv[1]])
         return
     os.makedirs(OUT, exist_ok=True)
     log["fetched_at"] = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
@@ -130,6 +135,7 @@ def main():
     # 2. VRK polygons
     n24 = arcgis_layer("LRS_2024_A_T1_APL", "MUNICIPALITY = 'Kauno miesto'", "vrk_apylinkes_2024_seimas")
     n23 = arcgis_layer("STSM_2023_A_T1_APL", "AREA1_NAME = 'Kauno miesto'", "vrk_apylinkes_2023_savivalda")
+    save("vrk_2027_ribos.zip", VRK_2027)
     print(f"VRK polygons: 2024 Seimas {n24}, 2023 municipal {n23}")
 
     # 3. VRK publishing API - registered voters per apylinke

@@ -1,4 +1,4 @@
-"""Package atlas v2 data for file:// use and build a single self-contained HTML for embedding (K13).
+"""Package atlas v2 data for file:// use and build a single self-contained HTML for embedding.
 
 1. v2/data/atlas_data.js  – window.ATLAS_DATA = {"data/...": {...}}; loaded by v2/index.html via
    <script src>, so the page also works opened straight from disk (fetch is blocked on file://).
@@ -10,13 +10,15 @@ Run after scripts/22_v2_build_data.py:
     python3 scripts/23_v2_standalone.py
 """
 import json
+import re
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "v2"
 SRC = ROOT / "index.html"
 DATA_JS = ROOT / "data" / "atlas_data.js"
 OUT = ROOT / "dist" / "atlasas.html"
-FILES = ["data/seniunijos.geojson", "data/apylinkes.geojson", "data/rodikliai.json", "data/programa.json"]
+FILES = ["data/seniunijos.geojson", "data/apylinkes.geojson", "data/rodikliai.json", "data/programa.json", "data/tekstai.json"]
 TAG = '<script src="data/atlas_data.js"></script>'
 
 
@@ -27,6 +29,9 @@ def main():
     DATA_JS.write_text(js, encoding="utf-8")
 
     html = SRC.read_text(encoding="utf-8")
+    # static texts (title, menu, political-ad label) are also written into the HTML, so they show without JS
+    T = data["data/tekstai.json"]
+    html = re.sub(r'(data-t="(\w+)"[^>]*>)(?=</)', lambda m: m.group(1) + escape(T[m.group(2)], quote=False), html)
     assert html.count(TAG) == 1, f"{TAG} not found once in index.html"
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html.replace(TAG, f"<script>{js}</script>"), encoding="utf-8")

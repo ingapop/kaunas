@@ -1,7 +1,6 @@
 {
  "osm_dedup_removed": {
   "sveikata": 7,
-  "kultura": 0,
   "sportas": 0
  },
  "socialiniai_taskai": {
@@ -11,13 +10,15 @@
    "Dienos centras \"Demencija\""
   ]
  },
+ "pastatai": {
+  "su_koordinatemis": 4252,
+  "be_koordinaciu": 8
+ },
  "zaluma_poligonu": 6284,
  "zaluma_sajunga_ha": 34732.3,
  "seniunijos_uz_ribu": {
   "vaistines": 12,
   "sveikatos_istaigos": 6,
-  "kulturos_centrai_teatrai_kinai": 3,
-  "muziejai": 3,
   "zaidimu_aikst": 14,
   "lauko_aikstynai": 83,
   "sporto_centrai": 2
@@ -25,8 +26,6 @@
  "apylinkes_uz_ribu": {
   "vaistines": 12,
   "sveikatos_istaigos": 6,
-  "kulturos_centrai_teatrai_kinai": 3,
-  "muziejai": 3,
   "zaidimu_aikst": 14,
   "lauko_aikstynai": 83,
   "sporto_centrai": 2
@@ -45,16 +44,24 @@
    64101
   ],
   "vaikai_istaigos": [
-   189,
-   189
+   190,
+   190
   ],
   "darzeliai": [
-   129,
-   129
+   108,
+   108
   ],
   "bendrojo_ugdymo_mokyklos": [
-   83,
-   83
+   82,
+   82
+  ],
+  "mokiniu": [
+   39969,
+   39969
+  ],
+  "mokiniu_pesciomis": [
+   12267,
+   12267
   ],
   "sveikatos_istaigos": [
    123,
@@ -69,16 +76,8 @@
    15
   ],
   "bibliotekos": [
-   17,
-   17
-  ],
-  "muziejai": [
-   50,
-   50
-  ],
-  "kulturos_centrai_teatrai_kinai": [
-   14,
-   14
+   23,
+   23
   ],
   "sporto_centrai": [
    40,
@@ -105,24 +104,20 @@
    1727.186
   ],
   "reno_baigta": [
-   334,
-   334
+   341,
+   341
   ],
   "reno_vykdoma": [
-   151,
-   151
+   101,
+   101
   ],
-  "reno_potencialus": [
-   3823,
-   3823
+  "reno_nenurodyta": [
+   838,
+   838
   ],
   "reno_vardiklis": [
-   4308,
-   4308
-  ],
-  "reno_senos_programos": [
-   54,
-   54
+   4252,
+   4252
   ]
  }
 }

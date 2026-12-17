@@ -1,5 +1,5 @@
 """
-Stage-2 verification of the atlas v2 indicators (PLANAS.md stage 2, 2026-10-20).
+Stage-2 verification of the atlas v2 indicators ( stage 2, 2026-10-20).
 
 Independent re-computation from the RAW files - does NOT import or reuse the code of
 scripts 03, 15, 17, 18 or 22. Own loaders, own census allocation, own point-in-polygon,
@@ -14,14 +14,15 @@ What is checked
      S3R167_M3010202 group mean ages (same rule as script 15 since 2026-10-20), and the city
      result compared with the OSP 2021-01-01 age structure.
      Also: bounds of the 0-14 / 65+ city shares under the "1-9 published as 9" rule, and
-     the population of grid cells NOT labelled "Kauno m." that lie inside the city (K15).
-  2. Numerators: SMIR (F-064 rule), OSM health / sport / playgrounds / green / streets,
-     APVA renovation points, social-service points.
+     the population of grid cells NOT labelled "Kauno m." that lie inside the city.
+  2. Numerators: kindergartens, schools, apartment buildings and libraries from data/raw/dataportal
+     (since 2026-12-17; own rules, building seniunija label compared with the polygon), OSM health / sport / playgrounds / green / streets,
+     social-service points.
   3. City value counted directly inside the Registru centras municipality polygon
      (not as a sum of units), and sum(seniunijos) == sum(apylinkes) == city.
-  4. Publication thresholds (K19): rates null if pop < 1 500 / children < 250 /
-     APVA denominator < 20 / streets < 2 km.
-  5. Shipped file: every value of 13 shown indicators for 9 seniunijos + 90 apylinkes + city.
+  4. Publication thresholds: rates null if pop < 1 500 / children < 250 /
+     buildings < 20 / streets < 2 km / pupils < 500.
+  5. Shipped file: every value of 14 shown indicators for 9 seniunijos + 90 apylinkes + city.
 
 Run from dashboardai/atlasas/:  python3 scripts/25_v2_patikra.py
 Outputs: data/processed/geo/v2_patikra.json (summary), data/processed/geo/v2_patikra_skirtumai.csv
@@ -46,10 +47,9 @@ SITE = "v2/data/rodikliai.json"
 OUT_JSON = "data/processed/geo/v2_patikra.json"
 OUT_CSV = "data/processed/geo/v2_patikra_skirtumai.csv"
 KAUNAS_RC = "19"      # Registru centras SAV_KODAS
-KAUNAS_SMIR = "43"    # SMIR Sav_kodas
-T_POP, T_KIDS, T_RENO, T_STREET_KM = 1500, 250, 20, 2.0   # K19
-SHOWN = ["vaikai", "sveikata", "socialines_paslaugos", "zalieji_plotai", "zalieji_plotai_dalis",
-         "pesciuju_takai", "renovacija", "renovacija_pradeta", "sportas", "zaidimu_aiksteles",
+T_POP, T_KIDS, T_RENO, T_STREET_KM, T_PUPILS = 1500, 250, 20, 2.0, 500   # K19
+SHOWN = ["vaikai", "mokiniai_pesciomis", "sveikata", "socialines_paslaugos", "zalieji_plotai", "zalieji_plotai_dalis",
+         "pesciuju_takai", "renovacija", "bibliotekos", "sportas", "zaidimu_aiksteles",
          "vaiku_dalis", "senjoru_dalis", "tankis"]
 
 wgs2lks = Transformer.from_crs("EPSG:4326", "EPSG:3346", always_xy=True).transform
@@ -67,11 +67,13 @@ def load_units():
         p = ft["properties"]
         if str(p["SAV_KODAS"]) == KAUNAS_RC:
             sen.append({"id": str(p["SEN_KODAS"]), "name": p["SEN_PAV"], "g": make_valid(shape(ft["geometry"]))})
-    apl = []
+    apl = []   # 2027 boundaries, matched by name (script 15 matches by number)
+    with shapefile.Reader(f"{GEO_RAW}/vrk_2027_ribos.zip/apylinkes.shp", encoding="utf-8") as sf:
+        new = {r.record["pavad"]: make_valid(shape(r.shape)) for r in sf.iterShapeRecords() if r.record["sav_nr"] == 15}
     for ft in jload(f"{GEO_RAW}/vrk_apylinkes_2024_seimas.geojson")["features"]:
         p = ft["properties"]
-        g = shape(ft["geometry"])
-        apl.append({"id": str(p["AREA2_ID"]), "name": p["AREA2_NAME"], "g": make_valid(transform(wgs2lks, g))})
+        apl.append({"id": str(p["AREA2_ID"]), "name": p["AREA2_NAME"], "g": new.pop(p["AREA2_NAME"])})
+    assert not new
     city = None
     for ft in jload(f"{GEO_RAW}/adr_gra_savivaldybes.json")["features"]:
         if str(ft["properties"]["SAV_KODAS"]) == KAUNAS_RC:
@@ -209,24 +211,55 @@ def allocate(cells, units):
 
 
 # ---------------------------------------------------------------- numerators
-def smir_points():
-    """F-064 rule re-implemented from the raw SMIR shapefile (2022-08-30)."""
-    sf = shapefile.Reader(f"{RAW}/svietimo_istaigos/SMIR_istaigos.shp", encoding="cp1257",
-                          encodingErrors="replace")
+def education_sites():
+    """Active kindergartens and schools from the raw portal files: code -> [(point, kindergarten, school)]."""
     out = {}
-    for sr in sf.iterShapeRecords():
-        r = sr.record
-        if r["Sav_kodas"] != KAUNAS_SMIR or r["Isreg_data"] or not sr.shape.points:
-            continue
-        purpose = (r["Pagr_paskr"] or "") + " " + (r["Paskirtis"] or "")
-        preschool = ("darželis" in purpose.lower() or "ikimokyklinio ugdymo grupės" in purpose.lower()
-                     or ("Ikimokyklinio ugdymo mokykla" in r["Tipas"]
-                         and r["Grupe"] not in ("Aukštoji mokykla", "Kitas švietimo teikėjas")))
-        general = r["Grupe"] == "Bendrojo ugdymo mokykla"
-        if preschool or general:
-            x, y = sr.shape.points[0]
-            out.setdefault(r["Inst_kodas"], []).append((Point(x, y), preschool, general))
+    for r in jload(f"{RAW}/dataportal/svietimo_istaiga.json"):
+        if (r["ins_pagr_tipas"] or "").startswith("Ikimokyklinio") and r["ins_isreg_smir_data"] is None \
+                and r["ins_pask_grupe"] != "Sanatorinė ar ligoninės mokykla":
+            out[str(r["ins_kodas"])] = [(Point(r["koord_x"], r["koord_y"]), True, False)]
+    for r in jload(f"{RAW}/dataportal/bugdymo_mokykla.json"):
+        name = r["ins_pavad_lt"].lower()
+        if r["ins_isreg_smir_data"] is None and "izoliator" not in name and "kalėjim" not in name:
+            out[str(r["ins_kodas"])] = [(Point(r["koord_x"], r["koord_y"]), False, True)]
     return out
+
+
+def school_pupils():
+    """(point, pupils, pupils within a 15 min walk) from the raw files; mainstream schools only."""
+    other = {str(r["ins_kodas"]) for r in jload(f"{RAW}/dataportal/svietimo_istaiga.json")
+             if re.search("speciali|suaugusi|konservatorija", (r["ins_pask_grupe"] or "").lower())}
+    site = {r["ins_kodas"]: r for r in jload(f"{RAW}/dataportal/bugdymo_mokykla.json")}
+    out = []
+    for r in jload(f"{RAW}/dataportal/bui_teritorijos15min.json"):
+        s = site.get(r["ins_kodas"])
+        if s is None or s["ins_isreg_smir_data"] or str(r["ins_kodas"]) in other \
+                or re.search("izoliator|kalėjim", s["ins_pavad_lt"].lower()):
+            continue
+        out.append((Point(s["koord_x"], s["koord_y"]), r["is_viso_mokiniu"], r["teritorijoje_mokiniu"] or 0))
+    return out
+
+
+def norm(s):
+    return re.sub(r"[^a-z]", "", (s or "").lower().replace(" sen.", "").replace("ė", "e").replace("š", "s").replace("ų", "u").replace("ž", "z"))
+
+
+def building_points():
+    out = []
+    for r in jload(f"{RAW}/dataportal/pastatai.json"):
+        if r["geometrija"]:
+            lat, lon = map(float, r["geometrija"].split("(")[1].rstrip(")").split())
+            out.append((r["bukle"] == "Renovuotas", r["seniunija"], Point(wgs2lks(lon, lat))))
+    return out
+
+
+def library_sites():
+    """Distinct coordinates of active V. Kudirka and Azuolynas branches."""
+    xy = {tuple(map(float, r["koord"].split("(")[1].rstrip(")").split()))
+          for r in jload(f"{RAW}/dataportal/bibliotekos.json")
+          if r["biblioteka_aktyvi"] == "ACTIVE" and r["padalin_aktyvus"]
+          and ("Kudirkos" in r["pavadinimas"] or "Ąžuolyno" in r["pavadinimas"])}
+    return [Point(e, n) for n, e in xy]
 
 
 def osm_elements(layer):
@@ -311,17 +344,6 @@ def street_lines():
     return out
 
 
-def apva_points():
-    out = []
-    for f in jload(f"{RAW}/apva_renomap/RenomapProjects_view.json")["features"]:
-        st = f["attributes"]["status"]
-        out.append(("baigta" if st == 2 else "vykdoma" if st == 1 else f"kita{st}",
-                    Point(wgs2lks(f["geometry"]["x"], f["geometry"]["y"]))))
-    for f in jload(f"{RAW}/apva_renomap/RenomapProjectsPotential_view.json")["features"]:
-        out.append(("potencialus", Point(wgs2lks(f["geometry"]["x"], f["geometry"]["y"]))))
-    return out
-
-
 def social_points():
     out = []
     with open("data/processed/social_facilities.csv", encoding="utf-8") as f:
@@ -387,7 +409,7 @@ def main():
             if uid:
                 cnt[lvl][uid][key] += w
 
-    smir = smir_points()
+    smir = education_sites()
     summary["smir"] = {"istaigos": len(smir),
                        "darzeliai": sum(1 for v in smir.values() if any(x[1] for x in v)),
                        "bendrojo": sum(1 for v in smir.values() if any(x[2] for x in v)),
@@ -405,13 +427,27 @@ def main():
                     seen[lvl].add(uid)
                     cnt[lvl][uid]["vaikai"] += 1
 
+    for p, n_all, n_walk in school_pupils():
+        add("mokiniu", p, n_all)
+        add("mok_pesciomis", p, n_walk)
+
     health, sport, nh, ns = osm_points()
     for cat, _, p in health:
         add("sveikata", p)
     for cat, _, p in sport:
         add("sportas" if cat == "sportas" else "aikstele", p)
-    for cat, p in apva_points():
-        add("reno_" + cat, p)
+    mismatch = Counter()
+    for done, label, p in building_points():
+        add("pastatai", p)
+        if done:
+            add("reno_baigta", p)
+        uid = locate(sen, p)
+        mine_name = next((u["name"] for u in sen if u["id"] == uid), None)
+        if norm(label) != norm(mine_name):
+            mismatch[f"{label} / {mine_name}"] += 1
+    summary["pastatai_seniunija_nesutampa"] = dict(mismatch)
+    for p in library_sites():
+        add("biblioteka", p)
     soc = social_points()
     soc_loc = []
     for name, p in soc:
@@ -441,38 +477,40 @@ def main():
     # ------------------------------------------------ indicators (independent formulas)
     def ind(c, d, is_city):
         gyv, vaik, s65 = d["gyv"], d["vaik"], d["s65"]
-        reno_den = c["reno_baigta"] + c["reno_vykdoma"] + c["reno_potencialus"]
+        reno_den = c["pastatai"]
         street_km = c["gatves_m"] / 1000
         r = {
             "vaikai": round(1000 * c["vaikai"] / vaik, 2) if vaik else None,
+            "mokiniai_pesciomis": round(100 * c["mok_pesciomis"] / c["mokiniu"], 1) if c["mokiniu"] else None,
             "sveikata": round(10000 * c["sveikata"] / gyv, 2) if gyv else None,
             "socialines_paslaugos": c["socialines"],
             "zalieji_plotai": round(c["zaluma_m2"] / gyv, 1) if gyv else None,
             "zalieji_plotai_dalis": round(100 * c["zaluma_m2"] / c["plotas_m2"], 1),
             "pesciuju_takai": round(c["takai_m"] / c["gatves_m"], 2) if c["gatves_m"] else None,
             "renovacija": round(100 * c["reno_baigta"] / reno_den, 1) if reno_den else None,
-            "renovacija_pradeta": round(100 * (c["reno_baigta"] + c["reno_vykdoma"]) / reno_den, 1) if reno_den else None,
+            "bibliotekos": round(100000 * c["biblioteka"] / gyv, 2) if gyv else None,
             "sportas": round(10000 * c["sportas"] / gyv, 2) if gyv else None,
             "zaidimu_aiksteles": round(1000 * c["aikstele"] / vaik, 2) if vaik else None,
             "vaiku_dalis": round(100 * vaik / gyv, 1) if gyv else None,
             "senjoru_dalis": round(100 * s65 / gyv, 1) if gyv else None,
             "tankis": round(gyv / (c["plotas_m2"] / 1e6)) if gyv else None,
         }
-        k = {"vaikai": c["vaikai"], "sveikata": c["sveikata"], "socialines_paslaugos": c["socialines"],
+        k = {"vaikai": c["vaikai"], "mokiniai_pesciomis": c["mok_pesciomis"], "sveikata": c["sveikata"], "socialines_paslaugos": c["socialines"],
              "zalieji_plotai": round(c["zaluma_m2"] / 1e4, 1), "zalieji_plotai_dalis": round(c["zaluma_m2"] / 1e4, 1),
              "pesciuju_takai": round(c["takai_m"] / 1000, 1), "renovacija": c["reno_baigta"],
-             "renovacija_pradeta": c["reno_baigta"] + c["reno_vykdoma"], "sportas": c["sportas"],
+             "bibliotekos": c["biblioteka"], "sportas": c["sportas"],
              "zaidimu_aiksteles": c["aikstele"], "vaiku_dalis": vaik, "senjoru_dalis": s65, "tankis": gyv}
         if not is_city:
-            for i in ("sveikata", "zalieji_plotai", "sportas", "vaiku_dalis", "senjoru_dalis"):
+            for i in ("sveikata", "zalieji_plotai", "sportas", "bibliotekos", "vaiku_dalis", "senjoru_dalis"):
                 if gyv < T_POP:
                     r[i] = None
             for i in ("vaikai", "zaidimu_aiksteles"):
                 if vaik < T_KIDS:
                     r[i] = None
-            for i in ("renovacija", "renovacija_pradeta"):
-                if reno_den < T_RENO:
-                    r[i] = None
+            if c["mokiniu"] < T_PUPILS:
+                r["mokiniai_pesciomis"] = None
+            if reno_den < T_RENO:
+                r["renovacija"] = None
             if street_km < T_STREET_KM:
                 r["pesciuju_takai"] = None
         return r, k, reno_den
@@ -515,8 +553,8 @@ def main():
 
     # sums: seniunijos == apylinkes == city (counts)
     sums = {}
-    for key in ("vaikai", "sveikata", "socialines", "sportas", "aikstele", "reno_baigta", "reno_vykdoma",
-                "reno_potencialus", "zaluma_m2", "takai_m", "gatves_m"):
+    for key in ("vaikai", "mokiniu", "mok_pesciomis", "sveikata", "socialines", "sportas", "aikstele", "reno_baigta", "pastatai",
+                "biblioteka", "zaluma_m2", "takai_m", "gatves_m"):
         s = sum(cnt["seniunijos"][u["id"]][key] for u in sen)
         a = sum(cnt["apylinkes"][u["id"]][key] for u in apl)
         sums[key] = [round(s, 1), round(a, 1), round(city_cnt[key], 1)]

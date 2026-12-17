@@ -22,7 +22,9 @@ rodikliai.json contract (same as data/processed/v2_rodikliai.json):
 
 Run from dashboardai/atlasas/:  python3 scripts/22_v2_build_data.py
 """
+import importlib
 import json
+import sys
 from datetime import date
 from pathlib import Path
 
@@ -56,7 +58,7 @@ CONTEXT = [
 MIN_POP = 500  # below this a share is too unstable to colour – published as null
 
 # Indicators kept out of the site until their data is publishable (faktai.md status).
-HIDE = {"kultura"}  # F-075 ginčytina – OSM coverage too thin
+HIDE = set()  # "kultura" (F-075) is no longer exported; libraries replaced it 2026-12-17
 
 
 def context_values(p):
@@ -115,6 +117,14 @@ def main():
                     vals.pop(h, None)
         for h in HIDE:
             out["miestas"].pop(h, None)
+
+    # Reader-facing indicator texts come from the shared table (scripts/27_tekstai.py); the wording in script 18
+    # is only a fallback. The table is private, so the public repo keeps the already-built rodikliai.json.
+    if Path("data/tekstai.json").exists():
+        sys.path.insert(0, "scripts")
+        for key, text in importlib.import_module("27_tekstai").texts("rod.").items():
+            rid, field = key.split(".")
+            next(r for r in out["rodikliai"] if r["id"] == rid)[field] = text
 
     (OUT / "rodikliai.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"busena={out['busena']}; indicators={[r['id'] for r in out['rodikliai']]}")

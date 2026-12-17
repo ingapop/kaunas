@@ -53,11 +53,12 @@
   }
  },
  "smir": {
-  "istaigos": 189,
-  "darzeliai": 129,
-  "bendrojo": 83,
-  "kodai_su_keliais_taskais": 1
+  "istaigos": 190,
+  "darzeliai": 108,
+  "bendrojo": 82,
+  "kodai_su_keliais_taskais": 0
  },
+ "pastatai_seniunija_nesutampa": {},
  "socialiniai_taskai_seniunijose": [
   [
    "Kauno m. socialinių paslaugų centras (administracija)",
@@ -123,8 +124,12 @@
  "zaluma_sajunga_ha_bbox": 34732.3,
  "miestas_patikra": {
   "vaikai": {
-   "reiksme": 4.02,
-   "kiekis": 189
+   "reiksme": 4.04,
+   "kiekis": 190
+  },
+  "mokiniai_pesciomis": {
+   "reiksme": 30.7,
+   "kiekis": 12267
   },
   "sveikata": {
    "reiksme": 8.51,
@@ -147,12 +152,12 @@
    "kiekis": 924.3
   },
   "renovacija": {
-   "reiksme": 7.8,
-   "kiekis": 334
+   "reiksme": 8.0,
+   "kiekis": 341
   },
-  "renovacija_pradeta": {
-   "reiksme": 11.3,
-   "kiekis": 485
+  "bibliotekos": {
+   "reiksme": 7.59,
+   "kiekis": 23
   },
   "sportas": {
    "reiksme": 16.89,
@@ -178,16 +183,26 @@
    "gyv": 303202,
    "vaik": 47037,
    "s65": 64101,
-   "reno_vardiklis": 4308,
+   "reno_vardiklis": 4252,
    "plotas_km2": 156.885,
    "gatviu_km": 1727.2
   }
  },
  "sumos_seniunijos_apylinkes_miestas": {
   "vaikai": [
-   189,
-   189,
-   189
+   190,
+   190,
+   190
+  ],
+  "mokiniu": [
+   39969,
+   39969,
+   39969
+  ],
+  "mok_pesciomis": [
+   12267,
+   12267,
+   12267
   ],
   "sveikata": [
    258,
@@ -210,23 +225,23 @@
    154
   ],
   "reno_baigta": [
-   334,
-   334,
-   334
+   341,
+   341,
+   341
   ],
-  "reno_vykdoma": [
-   151,
-   151,
-   151
+  "pastatai": [
+   4252,
+   4252,
+   4252
   ],
-  "reno_potencialus": [
-   3823,
-   3823,
-   3823
+  "biblioteka": [
+   23,
+   23,
+   23
   ],
   "zaluma_m2": [
    51646110.7,
-   51643923.4,
+   51643923.6,
    51646113.3
   ],
   "takai_m": [
@@ -262,19 +277,22 @@
  "null_patikra": {
   "seniunijos": {
    "vaikai": 1,
+   "mokiniai_pesciomis": 1,
    "sveikata": 1,
    "zalieji_plotai": 1,
+   "bibliotekos": 1,
    "sportas": 1,
    "zaidimu_aiksteles": 1,
    "vaiku_dalis": 1,
    "senjoru_dalis": 1
   },
   "apylinkes": {
-   "renovacija": 21,
-   "renovacija_pradeta": 21,
+   "mokiniai_pesciomis": 57,
+   "renovacija": 16,
    "vaikai": 6,
    "sveikata": 4,
    "zalieji_plotai": 4,
+   "bibliotekos": 4,
    "sportas": 4,
    "zaidimu_aiksteles": 6,
    "vaiku_dalis": 4,
@@ -282,23 +300,24 @@
    "pesciuju_takai": 2
   }
  },
- "palyginta_reiksmiu": 1300,
+ "palyginta_reiksmiu": 1400,
  "skirtumu": 0,
  "spot": {
   "seniunijos:1911": {
    "gyv": 55239,
    "vaik": 10201,
    "s65": 8832,
-   "reno_den": 316,
+   "reno_den": 377,
    "r": {
-    "vaikai": 2.74,
+    "vaikai": 3.23,
+    "mokiniai_pesciomis": 42.9,
     "sveikata": 7.06,
     "socialines_paslaugos": 1,
     "zalieji_plotai": 135.9,
     "zalieji_plotai_dalis": 32.1,
     "pesciuju_takai": 0.49,
-    "renovacija": 6.3,
-    "renovacija_pradeta": 8.2,
+    "renovacija": 4.2,
+    "bibliotekos": 1.81,
     "sportas": 10.68,
     "zaidimu_aiksteles": 2.84,
     "vaiku_dalis": 18.5,
@@ -306,14 +325,15 @@
     "tankis": 2362
    },
    "k": {
-    "vaikai": 28,
+    "vaikai": 33,
+    "mokiniai_pesciomis": 2973,
     "sveikata": 39,
     "socialines_paslaugos": 1,
     "zalieji_plotai": 750.7,
     "zalieji_plotai_dalis": 750.7,
     "pesciuju_takai": 126.8,
-    "renovacija": 20,
-    "renovacija_pradeta": 26,
+    "renovacija": 16,
+    "bibliotekos": 1,
     "sportas": 59,
     "zaidimu_aiksteles": 29,
     "vaiku_dalis": 10201,
@@ -322,8 +342,12 @@
    },
    "svetaine": {
     "vaikai": {
-     "reiksme": 2.74,
-     "kiekis": 28
+     "reiksme": 3.23,
+     "kiekis": 33
+    },
+    "mokiniai_pesciomis": {
+     "reiksme": 42.9,
+     "kiekis": 2973
     },
     "sveikata": {
      "reiksme": 7.06,
@@ -346,12 +370,12 @@
      "kiekis": 126.8
     },
     "renovacija": {
-     "reiksme": 6.3,
-     "kiekis": 20
+     "reiksme": 4.2,
+     "kiekis": 16
     },
-    "renovacija_pradeta": {
-     "reiksme": 8.2,
-     "kiekis": 26
+    "bibliotekos": {
+     "reiksme": 1.81,
+     "kiekis": 1
     },
     "sportas": {
      "reiksme": 10.68,
@@ -379,16 +403,17 @@
    "gyv": 38904,
    "vaik": 5467,
    "s65": 8601,
-   "reno_den": 397,
+   "reno_den": 415,
    "r": {
-    "vaikai": 5.49,
+    "vaikai": 4.57,
+    "mokiniai_pesciomis": 43.3,
     "sveikata": 5.91,
     "socialines_paslaugos": 3,
     "zalieji_plotai": 244.4,
     "zalieji_plotai_dalis": 29.5,
     "pesciuju_takai": 0.41,
-    "renovacija": 23.9,
-    "renovacija_pradeta": 30.7,
+    "renovacija": 24.8,
+    "bibliotekos": 7.71,
     "sportas": 20.05,
     "zaidimu_aiksteles": 4.57,
     "vaiku_dalis": 14.1,
@@ -396,14 +421,15 @@
     "tankis": 1206
    },
    "k": {
-    "vaikai": 30,
+    "vaikai": 25,
+    "mokiniai_pesciomis": 1621,
     "sveikata": 23,
     "socialines_paslaugos": 3,
     "zalieji_plotai": 950.9,
     "zalieji_plotai_dalis": 950.9,
     "pesciuju_takai": 148.7,
-    "renovacija": 95,
-    "renovacija_pradeta": 122,
+    "renovacija": 103,
+    "bibliotekos": 3,
     "sportas": 78,
     "zaidimu_aiksteles": 25,
     "vaiku_dalis": 5467,
@@ -412,8 +438,12 @@
    },
    "svetaine": {
     "vaikai": {
-     "reiksme": 5.49,
-     "kiekis": 30
+     "reiksme": 4.57,
+     "kiekis": 25
+    },
+    "mokiniai_pesciomis": {
+     "reiksme": 43.3,
+     "kiekis": 1621
     },
     "sveikata": {
      "reiksme": 5.91,
@@ -436,12 +466,12 @@
      "kiekis": 148.7
     },
     "renovacija": {
-     "reiksme": 23.9,
-     "kiekis": 95
+     "reiksme": 24.8,
+     "kiekis": 103
     },
-    "renovacija_pradeta": {
-     "reiksme": 30.7,
-     "kiekis": 122
+    "bibliotekos": {
+     "reiksme": 7.71,
+     "kiekis": 3
     },
     "sportas": {
      "reiksme": 20.05,
@@ -469,16 +499,17 @@
    "gyv": 1161,
    "vaik": 180,
    "s65": 244,
-   "reno_den": 35,
+   "reno_den": 28,
    "r": {
     "vaikai": null,
+    "mokiniai_pesciomis": null,
     "sveikata": null,
     "socialines_paslaugos": 0,
     "zalieji_plotai": null,
     "zalieji_plotai_dalis": 32.1,
     "pesciuju_takai": 0.75,
     "renovacija": 0.0,
-    "renovacija_pradeta": 0.0,
+    "bibliotekos": null,
     "sportas": null,
     "zaidimu_aiksteles": null,
     "vaiku_dalis": null,
@@ -487,13 +518,14 @@
    },
    "k": {
     "vaikai": 0,
+    "mokiniai_pesciomis": 0,
     "sveikata": 0,
     "socialines_paslaugos": 0,
     "zalieji_plotai": 127.6,
     "zalieji_plotai_dalis": 127.6,
     "pesciuju_takai": 20.2,
     "renovacija": 0,
-    "renovacija_pradeta": 0,
+    "bibliotekos": 0,
     "sportas": 18,
     "zaidimu_aiksteles": 2,
     "vaiku_dalis": 180,
@@ -502,6 +534,10 @@
    },
    "svetaine": {
     "vaikai": {
+     "reiksme": null,
+     "kiekis": 0
+    },
+    "mokiniai_pesciomis": {
      "reiksme": null,
      "kiekis": 0
     },
@@ -527,10 +563,11 @@
     },
     "renovacija": {
      "reiksme": 0,
-     "kiekis": 0
+     "kiekis": 0,
+     "maza_imtis": true
     },
-    "renovacija_pradeta": {
-     "reiksme": 0,
+    "bibliotekos": {
+     "reiksme": null,
      "kiekis": 0
     },
     "sportas": {
@@ -559,16 +596,17 @@
    "gyv": 6497,
    "vaik": 977,
    "s65": 1505,
-   "reno_den": 202,
+   "reno_den": 173,
    "r": {
     "vaikai": 4.09,
+    "mokiniai_pesciomis": null,
     "sveikata": 10.77,
     "socialines_paslaugos": 0,
     "zalieji_plotai": 137.8,
     "zalieji_plotai_dalis": 38.6,
     "pesciuju_takai": 0.86,
-    "renovacija": 5.0,
-    "renovacija_pradeta": 9.4,
+    "renovacija": 4.6,
+    "bibliotekos": 0.0,
     "sportas": 69.26,
     "zaidimu_aiksteles": 3.07,
     "vaiku_dalis": 15.0,
@@ -577,13 +615,14 @@
    },
    "k": {
     "vaikai": 4,
+    "mokiniai_pesciomis": 110,
     "sveikata": 7,
     "socialines_paslaugos": 0,
     "zalieji_plotai": 89.5,
     "zalieji_plotai_dalis": 89.5,
     "pesciuju_takai": 30.1,
-    "renovacija": 10,
-    "renovacija_pradeta": 19,
+    "renovacija": 8,
+    "bibliotekos": 0,
     "sportas": 45,
     "zaidimu_aiksteles": 3,
     "vaiku_dalis": 977,
@@ -594,6 +633,10 @@
     "vaikai": {
      "reiksme": 4.09,
      "kiekis": 4
+    },
+    "mokiniai_pesciomis": {
+     "reiksme": null,
+     "kiekis": 110
     },
     "sveikata": {
      "reiksme": 10.77,
@@ -616,12 +659,12 @@
      "kiekis": 30.1
     },
     "renovacija": {
-     "reiksme": 5,
-     "kiekis": 10
+     "reiksme": 4.6,
+     "kiekis": 8
     },
-    "renovacija_pradeta": {
-     "reiksme": 9.4,
-     "kiekis": 19
+    "bibliotekos": {
+     "reiksme": 0,
+     "kiekis": 0
     },
     "sportas": {
      "reiksme": 69.26,
@@ -649,16 +692,17 @@
    "gyv": 694,
    "vaik": 108,
    "s65": 155,
-   "reno_den": 33,
+   "reno_den": 29,
    "r": {
     "vaikai": null,
+    "mokiniai_pesciomis": null,
     "sveikata": null,
     "socialines_paslaugos": 0,
     "zalieji_plotai": null,
     "zalieji_plotai_dalis": 20.5,
     "pesciuju_takai": 0.5,
     "renovacija": 0.0,
-    "renovacija_pradeta": 3.0,
+    "bibliotekos": null,
     "sportas": null,
     "zaidimu_aiksteles": null,
     "vaiku_dalis": null,
@@ -667,13 +711,14 @@
    },
    "k": {
     "vaikai": 0,
+    "mokiniai_pesciomis": 0,
     "sveikata": 1,
     "socialines_paslaugos": 0,
     "zalieji_plotai": 14.9,
     "zalieji_plotai_dalis": 14.9,
     "pesciuju_takai": 5.4,
     "renovacija": 0,
-    "renovacija_pradeta": 1,
+    "bibliotekos": 0,
     "sportas": 1,
     "zaidimu_aiksteles": 1,
     "vaiku_dalis": 108,
@@ -682,6 +727,10 @@
    },
    "svetaine": {
     "vaikai": {
+     "reiksme": null,
+     "kiekis": 0
+    },
+    "mokiniai_pesciomis": {
      "reiksme": null,
      "kiekis": 0
     },
@@ -707,11 +756,12 @@
     },
     "renovacija": {
      "reiksme": 0,
-     "kiekis": 0
+     "kiekis": 0,
+     "maza_imtis": true
     },
-    "renovacija_pradeta": {
-     "reiksme": 3,
-     "kiekis": 1
+    "bibliotekos": {
+     "reiksme": null,
+     "kiekis": 0
     },
     "sportas": {
      "reiksme": null,

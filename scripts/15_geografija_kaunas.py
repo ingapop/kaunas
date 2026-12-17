@@ -11,7 +11,8 @@ Reads data/raw/geografija/ (script 14). Writes data/processed/geo/:
 
 Units
   seniunijos  - Registru centras, Adresu registras (SAV_KODAS 19 = Kauno miesto sav.), 9 units.
-  apylinkes   - VRK polygons of the 2024-10-13 Seimas election (MUNICIPALITY = Kauno miesto),
+  apylinkes   - VRK polygons for the 2027-03-07 municipal election (since 2026-12-17); list, ids and voters
+                from the 2024-10-13 Seimas election (same numbers and names),
                 90 units; joined to VRK publishing-API registered voters by AREA2_ID = rpl_id.
 
 Population denominator (2021 census, 100 m grid, VDA, data.gov.lt/datasets/1911)
@@ -44,7 +45,7 @@ import re
 
 import numpy as np
 from pyproj import Transformer
-from shapely import STRtree
+from shapely import STRtree, make_valid
 from shapely.geometry import box, mapping, shape
 from shapely.ops import transform, unary_union
 
@@ -90,7 +91,20 @@ def seniunijos():
     return sorted(out, key=lambda x: x["pavadinimas"])
 
 
+def ribos_2027():
+    """nr -> (name, polygon) of the 90 Kaunas precincts for the 2027-03-07 election (VRK shapefile, EPSG:3346)."""
+    import io
+    import zipfile
+    import shapefile
+    z = zipfile.ZipFile(os.path.join(RAW, "vrk_2027_ribos.zip"))
+    r = shapefile.Reader(**{k: io.BytesIO(z.read(f"apylinkes.{k}")) for k in ("shp", "dbf", "shx")}, encoding="utf-8")
+    return {int(x.record["apl_nr"]): (x.record["pavad"], make_valid(shape(x.shape.__geo_interface__)))
+            for x in r.iterShapeRecords() if x.record["sav_pav"] == "Kauno miesto savivaldybė"}
+
+
 def apylinkes():
+    """2027 boundaries; ids (used in page links) and voter numbers stay those of the 2024 Seimas election."""
+    new = ribos_2027()
     feats = load_json("vrk_apylinkes_2024_seimas.geojson")["features"]
     voters = {}
     for fn in glob.glob(os.path.join(RAW, "vrk_2024_aktyvumasRpg*.json")):
@@ -106,7 +120,9 @@ def apylinkes():
         assert rid in voters, rid
         out.append({"id": rid, "nr": p["AREA2_NO"], "pavadinimas": p["AREA2_NAME"],
                     "seimo_apygarda": p["AREA1_NAME"], "rinkejai_2024": voters[rid],
-                    "geom": transform(to_lks, shape(f["geometry"]))})
+                    "geom": new[int(p["AREA2_NO"])][1]})
+        assert new[int(p["AREA2_NO"])][0] == p["AREA2_NAME"], p["AREA2_NAME"]
+    assert len(out) == len(new) == 90
     return sorted(out, key=lambda x: (x["seimo_apygarda"], int(x["nr"])))
 
 

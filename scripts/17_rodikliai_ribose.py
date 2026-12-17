@@ -5,18 +5,23 @@ by real boundaries (point-in-polygon; polygons and lines clipped), per resident.
 Inputs
   units + denominators   data/processed/geo/{seniunijos,apylinkes}.csv (script 15);
                          full-resolution geometry rebuilt with script 15's own loaders
-  vaikai                 data/processed/education_facilities.csv (script 03, flags of 2026-10-19)
-  sveikata, kultura,     data/raw/osm2/*.json (script 16)
-  sportas, zaluma, gatves
+  vaikai                 data/processed/dataportal_svietimas.csv (script 26, since 2026-12-17)
+  mokiniai_pesciomis     data/processed/dataportal_mokiniai_pesciomis.csv (script 26, since 2026-12-17)
+  bibliotekos            data/processed/dataportal_bibliotekos.csv (script 26; replaces OSM culture places)
+  sveikata, sportas,     data/raw/osm2/*.json (script 16)
+  zaluma, gatves
   socialines paslaugos   data/processed/social_facilities.csv (15 points, 2026-09-14) checked
                          against data/raw/osm2/kaunospc_adresai.json
-  renovacija             data/raw/apva_renomap/*.json (script 12)
+  renovacija             data/raw/dataportal/pastatai.json (script 26; Kaunas municipality's list of
+                         apartment buildings; replaces the APVA map, since 2026-12-17)
 
 Rules
   - Point features: counted in the unit whose polygon contains the point (EPSG:3346).
     OSM node+way duplicates of the same object (same category and same name within
     100 m) are counted once; unnamed objects are all counted.
-  - Education: each inst_kodas counted once per unit.
+  - Education: kindergartens + general-education schools, each institution code once.
+  - Renovation: buildings marked „Renovuotas“ / all buildings on the municipal list. Buildings without a
+    status stay in the denominator (checked against APVA: 10 of the 647 that match an APVA point are renovated).
   - Green space: union of all green polygons (removes double counting of overlaps,
     e.g. grass inside a park), clipped to each unit; reported in ha and m2 per resident.
   - Footway / street ratio: lines clipped to each unit, lengths summed by kind.
@@ -51,7 +56,7 @@ _spec.loader.exec_module(geo15)
 
 OUT = "data/processed/geo"
 OSM = "data/raw/osm2"
-APVA = "data/raw/apva_renomap"
+PASTATAI = "data/raw/dataportal/pastatai.json"
 SMALL_POP = 1000
 to_lks = Transformer.from_crs(4326, 3346, always_xy=True).transform
 
@@ -94,16 +99,6 @@ def cls_health(t):
     if t.get("amenity") == "pharmacy" or t.get("healthcare") == "pharmacy":
         return "vaistines"
     return "sveikatos_istaigos"
-
-
-def cls_culture(t):
-    if t.get("amenity") == "library":
-        return "bibliotekos"
-    if t.get("tourism") == "museum":
-        return "muziejai"
-    if t.get("amenity") in ("theatre", "cinema", "arts_centre", "community_centre"):
-        return "kulturos_centrai_teatrai_kinai"
-    return None
 
 
 def cls_sport(t):
@@ -157,24 +152,36 @@ def street_lines():
     return out
 
 
-def apva_points():
-    out = []
-    for layer, cat in (("RenomapProjects_view", None), ("RenomapProjectsPotential_view", "potencialus"),
-                       ("RenomapProjectsOldPrograms_view", "senos_programos")):
-        with open(os.path.join(APVA, f"{layer}.json"), encoding="utf-8") as f:
-            for ft in json.load(f)["features"]:
-                c = cat or {2: "baigta", 1: "vykdoma"}[ft["attributes"]["status"]]
-                out.append((c, pt(ft["geometry"]["x"], ft["geometry"]["y"])))
-    return out
+def renovation_points():
+    """Municipal apartment-building list -> (category, Point); also the number of rows without coordinates."""
+    cats = {"Renovuotas": "baigta", "Renovuojamas": "vykdoma", None: "nenurodyta"}
+    out, skipped = [], 0
+    with open(PASTATAI, encoding="utf-8") as f:
+        for r in json.load(f):
+            m = re.search(r"POINT \(([\d.]+) ([\d.]+)\)", r["geometrija"] or "")  # "lat lon"
+            if not m:
+                skipped += 1
+                continue
+            out.append((cats.get(r["bukle"], "ne"), pt(float(m.group(2)), float(m.group(1)))))
+    return out, skipped
+
+
+def library_points():
+    with open("data/processed/dataportal_bibliotekos.csv", encoding="utf-8") as f:
+        return [("bibliotekos", r["adresas"], Point(float(r["x_lks"]), float(r["y_lks"]))) for r in csv.DictReader(f)]
 
 
 def education_points():
-    out = []
-    with open("data/processed/education_facilities.csv", encoding="utf-8") as f:
-        for r in csv.DictReader(f):
-            out.append((r["inst_kodas"], r["ikimokyklinis"] == "1", r["bendrojo_ugdymo"] == "1",
-                        pt(float(r["lon"]), float(r["lat"]))))
-    return out
+    with open("data/processed/dataportal_svietimas.csv", encoding="utf-8") as f:
+        return [(r["kodas"], r["rusis"] == "darzelis", r["rusis"] == "mokykla",
+                 Point(float(r["x_lks"]), float(r["y_lks"]))) for r in csv.DictReader(f)]
+
+
+def pupil_points():
+    """Schools as (pupils, pupils living within a 15 min walk, Point)."""
+    with open("data/processed/dataportal_mokiniai_pesciomis.csv", encoding="utf-8") as f:
+        return [(int(r["mokiniu"]), int(r["pesciomis_15min"]), Point(float(r["x_lks"]), float(r["y_lks"])))
+                for r in csv.DictReader(f)]
 
 
 def social_points():
@@ -219,14 +226,16 @@ def main():
     checks = {}
 
     health, d_h = osm_points("sveikata", cls_health)
-    culture, d_c = osm_points("kultura", cls_culture)
     sport, d_s = osm_points("sportas", cls_sport)
-    checks["osm_dedup_removed"] = {"sveikata": d_h, "kultura": d_c, "sportas": d_s}
+    checks["osm_dedup_removed"] = {"sveikata": d_h, "sportas": d_s}
     edu = education_points()
+    pupils = pupil_points()
     soc = social_points()
     checks["socialiniai_taskai"] = {"is_viso": len(soc), "rasti_kaunospc_2026_10_19": sum(1 for s in soc if s[1]),
                                     "nerasti": [s[0] for s in soc if not s[1]]}
-    apva = apva_points()
+    reno, no_coord = renovation_points()
+    checks["pastatai"] = {"su_koordinatemis": len(reno), "be_koordinaciu": no_coord}
+    libs = library_points()
     green, n_green = green_geometry()
     lines = street_lines()
     checks["zaluma_poligonu"] = n_green
@@ -236,7 +245,7 @@ def main():
         rows = U["rows"]
         seen_inst = [set() for _ in rows]
         outside = Counter()
-        for cat, _, p in health + culture + sport:
+        for cat, _, p in health + libs + sport:
             i = unit_index(U, p)
             if i is None:
                 outside[cat] += 1
@@ -252,14 +261,21 @@ def main():
                 rows[i]["c"]["vaikai_viso"] += 1
                 rows[i]["c"]["darzeliai"] += int(pre)
                 rows[i]["c"]["bendrojo_ugdymo_mokyklos"] += int(gen)
+        for n_all, n_walk, p in pupils:
+            i = unit_index(U, p)
+            if i is None:
+                outside["mokiniai"] += 1
+            else:
+                rows[i]["c"]["mokiniu"] += n_all
+                rows[i]["c"]["mokiniu_pesciomis"] += n_walk
         for name, current, p in soc:
             i = unit_index(U, p)
             if i is not None:
                 rows[i]["c"]["socialiniu_paslaugu_taskai"] += 1
-        for cat, p in apva:
+        for cat, p in reno:
             i = unit_index(U, p)
             if i is None:
-                outside["apva"] += 1
+                outside["pastatai"] += 1
             else:
                 rows[i]["c"]["reno_" + cat] += 1
         for r in rows:
@@ -274,7 +290,7 @@ def main():
         out = []
         for r in rows:
             c, m, gyv, vaik = r["c"], r["m"], r["gyv"], r["gyv_0_14"]
-            reno_den = c["reno_baigta"] + c["reno_vykdoma"] + c["reno_potencialus"]
+            reno_den = c["reno_baigta"] + c["reno_vykdoma"] + c["reno_ne"] + c["reno_nenurodyta"]
             out.append({
                 "id": r["id"], "pavadinimas": r["pavadinimas"], "plotas_km2": round(r["geom"].area / 1e6, 3),
                 "gyventojai_2021": gyv, "gyv_0_14_2021": vaik, "gyv_65_plius_2021": r["gyv65"] if "gyv65" in r else r["gyv_65"],
@@ -282,13 +298,12 @@ def main():
                 "vaikai_istaigos": c["vaikai_viso"], "darzeliai": c["darzeliai"],
                 "bendrojo_ugdymo_mokyklos": c["bendrojo_ugdymo_mokyklos"],
                 "vaikai_istaigos_1000_vaiku": rate(c["vaikai_viso"], vaik, 1000),
+                "mokiniu": c["mokiniu"], "mokiniu_pesciomis": c["mokiniu_pesciomis"],
+                "mokiniu_pesciomis_proc": round(100 * c["mokiniu_pesciomis"] / c["mokiniu"], 1) if c["mokiniu"] else None,
                 "sveikatos_istaigos": c["sveikatos_istaigos"], "vaistines": c["vaistines"],
                 "sveikata_10000_gyv": rate(c["sveikatos_istaigos"] + c["vaistines"], gyv, 10000),
                 "socialiniu_paslaugu_taskai": c["socialiniu_paslaugu_taskai"],
-                "bibliotekos": c["bibliotekos"], "muziejai": c["muziejai"],
-                "kulturos_centrai_teatrai_kinai": c["kulturos_centrai_teatrai_kinai"],
-                "kultura_10000_gyv": rate(c["bibliotekos"] + c["muziejai"] + c["kulturos_centrai_teatrai_kinai"],
-                                          gyv, 10000),
+                "bibliotekos": c["bibliotekos"], "bibliotekos_100000_gyv": rate(c["bibliotekos"], gyv, 100000),
                 "sporto_centrai": c["sporto_centrai"], "lauko_aikstynai": c["lauko_aikstynai"],
                 "sportas_10000_gyv": rate(c["sporto_centrai"] + c["lauko_aikstynai"], gyv, 10000),
                 "zaidimu_aikst": c["zaidimu_aikst"],
@@ -299,11 +314,8 @@ def main():
                 "pesciuju_km": round(m["pesciuju_m"] / 1000, 1), "gatviu_km": round(m["gatviu_m"] / 1000, 3),
                 "pesciuju_gatviu_santykis": round(m["pesciuju_m"] / m["gatviu_m"], 2) if m["gatviu_m"] else None,
                 "reno_baigta": c["reno_baigta"], "reno_vykdoma": c["reno_vykdoma"],
-                "reno_potencialus": c["reno_potencialus"], "reno_vardiklis": reno_den,
+                "reno_nenurodyta": c["reno_nenurodyta"], "reno_vardiklis": reno_den,
                 "reno_baigta_proc": round(100 * c["reno_baigta"] / reno_den, 1) if reno_den else None,
-                "reno_baigta_vykdoma_proc": round(100 * (c["reno_baigta"] + c["reno_vykdoma"]) / reno_den, 1)
-                if reno_den else None,
-                "reno_senos_programos": c["reno_senos_programos"],
             })
         return out
 
@@ -329,7 +341,7 @@ def main():
         "sukurta": "scripts/17_rodikliai_ribose.py",
         "vardikliai": "2021 m. surašymo 100 m gardelė (VDA, data.gov.lt/datasets/1911), paskirstyta pagal ribas (script 15)",
         "ribos": {"seniunijos": "Registrų centras, Adresų registras (CC BY 4.0)",
-                  "apylinkes": "VRK, 2024 m. Seimo rinkimų apylinkių ribos (rinkimai-vrk.opendata.arcgis.com)"},
+                  "apylinkes": "VRK, 2027 m. savivaldybių tarybų ir merų rinkimų apylinkių ribos (rinkejopuslapis.lt/zemelapis)"},
         "mazas_vardiklis_jei_gyv_maziau": SMALL_POP,
     }
     with open(os.path.join(OUT, "rodikliai.json"), "w", encoding="utf-8") as f:
