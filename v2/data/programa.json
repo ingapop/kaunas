@@ -1,75 +1,7 @@
 {
  "busena": "RENGIAMA – tik struktūra",
- "sugeneruota": "2026-12-17",
+ "sugeneruota": "2026-12-18",
  "skyriai": [
-  {
-   "id": "gamta",
-   "pavadinimas": "Gamtą saugantis ir klimato kaitai pasirengęs miestas",
-   "tikslai": [],
-   "skyriai": [
-    {
-     "id": "miesto-gamta",
-     "pavadinimas": "Ilgalaikė miesto gamtos apsauga",
-     "rodikliai": [
-      "zalieji_plotai",
-      "zalieji_plotai_dalis"
-     ],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "upes-fortai",
-     "pavadinimas": "Gyvos upės ir fortai",
-     "rodikliai": [],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "pavesis-lietus",
-     "pavadinimas": "Pavėsis per karščius, vandenį po liūčių sugerianti natūrali danga",
-     "rodikliai": [],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "svari-aplinka",
-     "pavadinimas": "Švaresnis oras, vanduo ir dirvožemis",
-     "rodikliai": [],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "energija",
-     "pavadinimas": "Energijos taupymas ir mažesnė priklausomybė nuo iškastinio kuro",
-     "rodikliai": [
-      "renovacija"
-     ],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "klimato-biudzetas",
-     "pavadinimas": "Klimato tikslus siesime su miesto biudžetu",
-     "rodikliai": [],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    },
-    {
-     "id": "gyvunai",
-     "pavadinimas": "Gyvūnų gerovė",
-     "rodikliai": [],
-     "priskirta_vietoms": [],
-     "santrauka": null,
-     "nuoroda": null
-    }
-   ]
-  },
   {
    "id": "verslas-valdymas",
    "pavadinimas": "Verslus ir efektyviai valdomas miestas",
@@ -601,6 +533,74 @@
       "sveikata",
       "socialines_paslaugos"
      ],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    }
+   ]
+  },
+  {
+   "id": "gamta",
+   "pavadinimas": "Gamtą saugantis ir klimato kaitai pasirengęs miestas",
+   "tikslai": [],
+   "skyriai": [
+    {
+     "id": "miesto-gamta",
+     "pavadinimas": "Ilgalaikė miesto gamtos apsauga",
+     "rodikliai": [
+      "zalieji_plotai",
+      "zalieji_plotai_dalis"
+     ],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "upes-fortai",
+     "pavadinimas": "Gyvos upės ir fortai",
+     "rodikliai": [],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "pavesis-lietus",
+     "pavadinimas": "Pavėsis per karščius, vandenį po liūčių sugerianti natūrali danga",
+     "rodikliai": [],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "svari-aplinka",
+     "pavadinimas": "Švaresnis oras, vanduo ir dirvožemis",
+     "rodikliai": [],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "energija",
+     "pavadinimas": "Energijos taupymas ir mažesnė priklausomybė nuo iškastinio kuro",
+     "rodikliai": [
+      "renovacija"
+     ],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "klimato-biudzetas",
+     "pavadinimas": "Klimato tikslus siesime su miesto biudžetu",
+     "rodikliai": [],
+     "priskirta_vietoms": [],
+     "santrauka": null,
+     "nuoroda": null
+    },
+    {
+     "id": "gyvunai",
+     "pavadinimas": "Gyvūnų gerovė",
+     "rodikliai": [],
      "priskirta_vietoms": [],
      "santrauka": null,
      "nuoroda": null
