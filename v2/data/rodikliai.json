@@ -12,7 +12,6 @@
    "kryptis": "kontekstas",
    "saltinis": "Švietimo ir mokslo institucijų registras (Valstybės duomenų agentūra) ir Nacionalinė švietimo agentūra, per Lietuvos duomenų portalą; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "įstaigos 2026-12-17; gyventojai 2021-01-01",
-   "faktai": "F-144",
    "skaitiklis": "veikiantys darželiai (ikimokyklinio ugdymo mokyklos) ir bendrojo ugdymo mokyklos, be ligoninių ir įkalinimo įstaigų padalinių",
    "vardiklis": "0–14 m. gyventojai, 2021",
    "slenkstis": "vaikų < 250"
@@ -28,7 +27,6 @@
    "kryptis": "kontekstas",
    "saltinis": "Valstybės duomenų agentūra, per Lietuvos duomenų portalą (atnaujinta 2025-09-24)",
    "data": "2025-09-24",
-   "faktai": "F-146",
    "skaitiklis": "mokiniai, gyvenantys iki 15 min. pėsčiomis nuo savo mokyklos",
    "vardiklis": "visi tų mokyklų mokiniai",
    "slenkstis": "mokinių < 500"
@@ -43,7 +41,6 @@
    "kryptis": "daugiau",
    "saltinis": "OpenStreetMap; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-070",
    "skaitiklis": "klinikos, ligoninės, gydytojų kabinetai, odontologijos ir kitos healthcare=* vietos, vaistinės",
    "vardiklis": "gyventojai, 2021",
    "slenkstis": "gyventojų < 1 500"
@@ -58,7 +55,6 @@
    "kryptis": "kontekstas",
    "saltinis": "kaunospc.lt kontaktai (adresai patikrinti 2026-10-19)",
    "data": "adresai 2026-09-14, patikrinta 2026-10-19",
-   "faktai": "F-071",
    "skaitiklis": "15 paslaugų vietų (14 tebėra kaunospc.lt kontaktuose)",
    "vardiklis": "nėra (kiekis)",
    "slenkstis": "netaikoma"
@@ -73,7 +69,6 @@
    "kryptis": "kontekstas",
    "saltinis": "OpenStreetMap; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-072",
    "skaitiklis": "žaliųjų plotų sąjunga, apkirpta pagal ribas (ha)",
    "vardiklis": "gyventojai, 2021",
    "slenkstis": "gyventojų < 1 500"
@@ -88,7 +83,6 @@
    "kryptis": "daugiau",
    "saltinis": "OpenStreetMap; Registrų centras / VRK ribos",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-072",
    "skaitiklis": "žaliųjų plotų sąjunga (ha)",
    "vardiklis": "teritorijos plotas",
    "slenkstis": "netaikoma"
@@ -103,7 +97,6 @@
    "kryptis": "daugiau",
    "saltinis": "OpenStreetMap",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-073",
    "skaitiklis": "footway, path, pedestrian, living_street, cycleway (km)",
    "vardiklis": "residential, service, tertiary, unclassified gatvės (km)",
    "slenkstis": "gatvių < 2 km"
@@ -118,7 +111,6 @@
    "kryptis": "daugiau",
    "saltinis": "Kauno miesto savivaldybės daugiabučių sąrašas, per Lietuvos duomenų portalą",
    "data": "2026-01-07",
-   "faktai": "F-143",
    "skaitiklis": "daugiabučiai, kurių būklė „Renovuotas“",
    "vardiklis": "visi sąrašo daugiabučiai (ir tie, kurių būklė nenurodyta)",
    "slenkstis": "daugiabučių < 20"
@@ -134,7 +126,6 @@
    "kryptis": "daugiau",
    "saltinis": "Lietuvos nacionalinė Martyno Mažvydo biblioteka, per Lietuvos duomenų portalą; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "bibliotekos 2026-12-17; gyventojai 2021-01-01",
-   "faktai": "F-145",
    "skaitiklis": "veikiančių padalinių adresai (tas pats adresas – vieną kartą)",
    "vardiklis": "gyventojai, 2021",
    "slenkstis": "gyventojų < 1 500"
@@ -149,7 +140,6 @@
    "kryptis": "daugiau",
    "saltinis": "OpenStreetMap; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-076",
    "skaitiklis": "leisure=sports_centre|sports_hall|stadium|pitch|track|fitness_station (be access=private|customers)",
    "vardiklis": "gyventojai, 2021",
    "slenkstis": "gyventojų < 1 500"
@@ -164,7 +154,6 @@
    "kryptis": "daugiau",
    "saltinis": "OpenStreetMap; 2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "OpenStreetMap duomenų būklė 2026-10-19",
-   "faktai": "F-081",
    "skaitiklis": "leisure=playground (be access=private|customers)",
    "vardiklis": "0–14 m. gyventojai, 2021",
    "slenkstis": "vaikų < 250"
@@ -179,7 +168,6 @@
    "kryptis": "kontekstas",
    "saltinis": "2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "2021-01-01",
-   "faktai": "F-079",
    "skaitiklis": "0–14 m. gyventojai",
    "vardiklis": "visi gyventojai",
    "slenkstis": "gyventojų < 1 500"
@@ -194,7 +182,6 @@
    "kryptis": "kontekstas",
    "saltinis": "2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
    "data": "2021-01-01",
-   "faktai": "F-079",
    "skaitiklis": "65+ m. gyventojai",
    "vardiklis": "visi gyventojai",
    "slenkstis": "gyventojų < 1 500"
@@ -208,8 +195,7 @@
    "aprasymas": "Kiek gyventojų tenka vienam kvadratiniam kilometrui (2021 m.).",
    "kryptis": "kontekstas",
    "saltinis": "2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
-   "data": "2021-01-01",
-   "faktai": "F-082"
+   "data": "2021-01-01"
   }
  ],
  "reiksmes": {

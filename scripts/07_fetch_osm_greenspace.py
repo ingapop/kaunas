@@ -52,7 +52,7 @@ def fetch():
                 req = urllib.request.Request(
                     mirror,
                     data=f"data={QUERY}".encode(),
-                    headers={"User-Agent": "generic-client/1.0"},
+                    headers={"User-Agent": "kaunas-atlasas/1.0 (contact: info@kaunasgaligeriau.lt)"},
                 )
                 return json.loads(urllib.request.urlopen(req, timeout=150).read())
             except Exception as e:

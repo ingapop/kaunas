@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "generic-client/1.0"
+USER_AGENT = "kaunas-atlasas/1.0 (contact: info@kaunasgaligeriau.lt)"
 
 FACILITIES = [
     ("Kauno m. socialinių paslaugų centras (administracija)", "Partizanų g. 38D, Kaunas", "administration"),

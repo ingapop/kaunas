@@ -43,7 +43,7 @@ CONTEXT = [
      "pavadinimas": "Gyventojų tankis", "vienetas": "gyv./km²",
      "aprasymas": "Kiek gyventojų tenka vienam kvadratiniam kilometrui (2021 m.).",
      "kryptis": "kontekstas", "saltinis": "2021 m. gyventojų ir būstų surašymas, 100 m gardelė (Valstybės duomenų agentūra)",
-     "data": "2021-01-01", "faktai": "F-082"},
+     "data": "2021-01-01", "faktai": None},
     {"id": "vaiku_dalis", "tipas": "Gyventojų dalis", "skaiciavimas": "0–14 m. vaikų skaičius ÷ visų gyventojų skaičius × 100",
      "pavadinimas": "Vaikų dalis", "vienetas": "proc. gyventojų (0–14 m.)",
      "aprasymas": "Kokią gyventojų dalį sudaro 0–14 metų vaikai.",
@@ -58,7 +58,7 @@ CONTEXT = [
 MIN_POP = 500  # below this a share is too unstable to colour – published as null
 
 # Indicators kept out of the site until their data is publishable (faktai.md status).
-HIDE = set()  # "kultura" (F-075) is no longer exported; libraries replaced it 2026-12-17
+HIDE = set()  # "kultura" is no longer exported; libraries replaced it 2026-12-17
 
 
 def context_values(p):
